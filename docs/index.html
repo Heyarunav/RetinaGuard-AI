@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RetinaGuard AI — Offline Diabetic Retinopathy Triage</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg: #f9f8f4;
+      --paper: #fdfcf9;
+      --ink: #1b1b1a;
+      --muted: #62605b;
+      --rule: #dfdcd3;
+      --accent: #2c4a3e;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Newsreader", Georgia, serif;
+      font-optical-sizing: auto;
+      font-size: 19px;
+      line-height: 1.62;
+    }
+
+    a {
+      color: inherit;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      text-decoration-color: #b7b3a8;
+    }
+    a:hover { text-decoration-color: var(--ink); }
+
+    .topbar {
+      border-bottom: 1px solid var(--rule);
+      background: rgba(249, 248, 244, 0.92);
+      backdrop-filter: blur(6px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0.9rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.09em;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-transform: uppercase;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .topbar-link {
+      letter-spacing: 0.02em;
+      font-size: 0.85rem;
+      text-decoration: none;
+      color: var(--muted);
+    }
+    .topbar-link:hover { color: var(--ink); }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3.4rem 1.4rem 5rem;
+    }
+
+    .kicker {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 1.1rem;
+    }
+
+    h1 {
+      font-size: clamp(2.35rem, 6.2vw, 3.6rem);
+      font-weight: 400;
+      line-height: 1.07;
+      letter-spacing: -0.02em;
+      margin: 0 0 1.15rem;
+    }
+
+    .subtitle {
+      font-size: 1.28rem;
+      font-style: italic;
+      color: #46443f;
+      line-height: 1.45;
+      margin: 0 0 1.7rem;
+      max-width: 580px;
+    }
+
+    .meta {
+      font-size: 0.98rem;
+      color: #363430;
+      margin: 0 0 0.35rem;
+    }
+
+    .quicklinks {
+      font-size: 0.98rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .quicklinks span { margin: 0 0.45rem; }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--rule);
+      margin: 2.3rem 0;
+    }
+
+    .abstract {
+      font-size: 1.06rem;
+      line-height: 1.66;
+      margin: 0 0 2.5rem;
+    }
+
+    .label {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-right: 0.4rem;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      margin: 2.7rem 0 0.85rem;
+    }
+
+    .sec-num {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-right: 0.65rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0 2rem;
+      font-size: 0.98rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.4rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    th {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .code-box {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 1.1rem 1.2rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      margin-top: 0.8rem;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.7rem;
+      padding: 0.25rem 0.55rem;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--ink); border-color: #b7b3a8; }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--rule);
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        RetinaGuard AI
+      </a>
+      <a class="topbar-link" href="https://github.com/Heyarunav/RetinaGuard-AI" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </header>
+
+  <main>
+    <p class="kicker">Version 0.1 &middot; December 2026</p>
+    <h1>RetinaGuard AI, offline and explainable</h1>
+    <p class="subtitle">
+      Most rural retinal screening fails before diagnosis: no fundus camera, no specialist, no connectivity. RetinaGuard AI moves triage to the edge with frugal optics and interpretable heatmaps.
+    </p>
+
+    <p class="meta">Arunav Kalita &middot; Team Hack4Health_GU &middot; Guwahati</p>
+    <p class="quicklinks">
+      <a href="https://github.com/Heyarunav/RetinaGuard-AI">Code</a><span>&middot;</span>
+      <a href="#metrics">Metrics</a><span>&middot;</span>
+      <a href="#cite">Cite</a>
+    </p>
+
+    <hr />
+
+    <p class="abstract">
+      <span class="label">Abstract.</span>
+      Diabetic retinopathy triage in rural Indian sub-centers is constrained by ₹12L benchtop fundus cameras and unreliable cloud access. RetinaGuard AI is an offline-first tele-ophthalmology prototype pairing 3D-printed smartphone optics with an on-device diagnostic pipeline: a spectral Laplacian optical quality gate (&lt;100 ms), ResNet-18 INT8 ONNX inference (&lt;120 ms on CPU), explainable Grad-CAM lesion heatmaps, and ABDM-compliant HL7 FHIR v4.0.1 referral reporting. Built for Smart India Hackathon 2026 (HACK4HEALTH_014), the system completes screening in approximately 2 minutes at under ₹25 per patient.
+    </p>
+
+    <section id="context">
+      <h2><span class="sec-num">1</span>Problem &amp; Pipeline</h2>
+      <p>
+        Replace this paragraph with your narrative on optical capture constraints, how the automated blur gate rejects unusable captures before inference, and why high sensitivity was prioritized to minimize missed referrals during rural triage.
+      </p>
+    </section>
+
+    <section id="metrics">
+      <h2><span class="sec-num">2</span>Evaluation &amp; System Metrics</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Observed Value</th>
+            <th>Scope</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sensitivity</td>
+            <td>80.3%</td>
+            <td>896-scan evaluation cohort</td>
+          </tr>
+          <tr>
+            <td>Specificity</td>
+            <td>60.25%</td>
+            <td>896-scan evaluation cohort</td>
+          </tr>
+          <tr>
+            <td>Optical quality gate</td>
+            <td>&lt;100 ms</td>
+            <td>Spectral Laplacian blur check</td>
+          </tr>
+          <tr>
+            <td>Edge inference latency</td>
+            <td>&lt;120 ms</td>
+            <td>ResNet-18 INT8 ONNX on CPU</td>
+          </tr>
+          <tr>
+            <td>Hardware BOM / optics</td>
+            <td>&lt;₹2,500 / &lt;₹3,000</td>
+            <td>3D-printed smartphone attachment</td>
+          </tr>
+          <tr>
+            <td>Screening cost &amp; time</td>
+            <td>&lt;₹25 / ~2 min</td>
+            <td>Per-patient rural triage workflow</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="cite">
+      <h2><span class="sec-num">3</span>Citing this report</h2>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyBib(this)">Copy</button>
+<pre id="bibtex">@misc{retinaguard2026,
+  title  = {RetinaGuard AI: Offline Explainable Diabetic Retinopathy Triage},
+  author = {Arunav Kalita and Team Hack4Health\_GU},
+  year   = {2026},
+  url    = {https://github.com/Heyarunav/RetinaGuard-AI}
+}</pre>
+      </div>
+    </section>
+
+    <footer>
+      Built for Smart India Hackathon 2026 &middot; Gauhati University Institute of Science and Technology
+    </footer>
+  </main>
+
+  <script>
+    function copyBib(btn) {
+      const text = document.getElementById("bibtex").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = "Copied";
+        setTimeout(() => (btn.textContent = "Copy"), 1600);
+      });
+    }
+  </script>
+</body>
+</html>
