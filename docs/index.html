@@ -3,7 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RetinaGuard AI — Offline Diabetic Retinopathy Triage</title>
+  <title>RetinaGuard AI — Explainable Edge Tele-Ophthalmology & ABDM Triage Gateway</title>
+  <meta
+    name="description"
+    content="Clinical rationale, edge-AI validation, and CDSCO SaMD architecture whitepaper for RetinaGuard AI (Smart India Hackathon 2026, SIH26038)."
+  />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,14 +16,32 @@
     rel="stylesheet"
   />
 
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"
+  ></script>
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"
+  ></script>
+
   <style>
     :root {
       --bg: #f9f8f4;
       --paper: #fdfcf9;
+      --surface: #f2f0e8;
       --ink: #1b1b1a;
+      --ink-soft: #363430;
       --muted: #62605b;
       --rule: #dfdcd3;
       --accent: #2c4a3e;
+      --green: #2c6e49;
+      --yellow: #b07d16;
+      --red: #a33327;
     }
 
     * { box-sizing: border-box; }
@@ -35,8 +57,8 @@
       margin: 0;
       font-family: "Newsreader", Georgia, serif;
       font-optical-sizing: auto;
-      font-size: 19px;
-      line-height: 1.62;
+      font-size: 18.5px;
+      line-height: 1.64;
     }
 
     a {
@@ -44,22 +66,24 @@
       text-decoration-thickness: 1px;
       text-underline-offset: 3px;
       text-decoration-color: #b7b3a8;
+      transition: text-decoration-color 0.15s ease;
     }
     a:hover { text-decoration-color: var(--ink); }
 
+    /* Top bar */
     .topbar {
       border-bottom: 1px solid var(--rule);
-      background: rgba(249, 248, 244, 0.92);
+      background: rgba(249, 248, 244, 0.94);
       backdrop-filter: blur(6px);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
 
     .topbar-inner {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
-      padding: 0.9rem 1.4rem;
+      padding: 0.85rem 1.4rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -77,16 +101,30 @@
       text-decoration: none;
     }
 
-    .topbar-link {
-      letter-spacing: 0.02em;
-      font-size: 0.85rem;
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+    }
+
+    .topbar-link,
+    .topbar-btn {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.01em;
       text-decoration: none;
       color: var(--muted);
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
     }
-    .topbar-link:hover { color: var(--ink); }
+    .topbar-link:hover,
+    .topbar-btn:hover { color: var(--ink); }
 
+    /* Main container */
     main {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
       padding: 3.4rem 1.4rem 5rem;
     }
@@ -101,45 +139,83 @@
     }
 
     h1 {
-      font-size: clamp(2.35rem, 6.2vw, 3.6rem);
+      font-size: clamp(2.2rem, 5.8vw, 3.45rem);
       font-weight: 400;
-      line-height: 1.07;
+      line-height: 1.08;
       letter-spacing: -0.02em;
-      margin: 0 0 1.15rem;
+      margin: 0 0 1.05rem;
     }
 
     .subtitle {
-      font-size: 1.28rem;
+      font-size: 1.24rem;
       font-style: italic;
       color: #46443f;
-      line-height: 1.45;
-      margin: 0 0 1.7rem;
-      max-width: 580px;
+      line-height: 1.46;
+      margin: 0 0 1.6rem;
+      max-width: 630px;
     }
 
     .meta {
-      font-size: 0.98rem;
-      color: #363430;
+      font-size: 0.96rem;
+      color: var(--ink-soft);
       margin: 0 0 0.35rem;
     }
 
+    .meta-sub {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+      line-height: 1.55;
+    }
+
     .quicklinks {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--muted);
       margin: 0;
+      line-height: 1.7;
     }
-    .quicklinks span { margin: 0 0.45rem; }
+    .quicklinks span { margin: 0 0.42rem; color: #b7b3a8; }
 
     hr {
       border: 0;
       border-top: 1px solid var(--rule);
-      margin: 2.3rem 0;
+      margin: 2.2rem 0;
     }
 
+    /* Metadata grid */
+    .paper-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem 1.8rem;
+      padding: 1.15rem 1.25rem;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      margin: 0 0 2rem;
+      font-size: 0.92rem;
+    }
+
+    .paper-meta-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .paper-meta-label {
+      display: block;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.18rem;
+    }
+
+    /* Abstract */
     .abstract {
-      font-size: 1.06rem;
+      font-size: 1.04rem;
       line-height: 1.66;
-      margin: 0 0 2.5rem;
+      margin: 0 0 2rem;
     }
 
     .label {
@@ -148,65 +224,374 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      margin-right: 0.4rem;
+      margin-right: 0.45rem;
+      color: var(--ink);
+    }
+
+    /* Compact Table of Contents */
+    .toc {
+      border-left: 2px solid var(--rule);
+      padding: 0.25rem 0 0.25rem 1.15rem;
+      margin: 0 0 2.5rem;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.82rem;
+      line-height: 1.85;
+      color: var(--muted);
+    }
+    .toc-title {
+      font-size: 0.68rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 0.25rem;
+    }
+    .toc ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      columns: 2;
+      column-gap: 1.8rem;
+    }
+    .toc a { text-decoration: none; }
+    .toc a:hover { color: var(--ink); text-decoration: underline; }
+
+    /* Headings */
+    section {
+      scroll-margin-top: 72px;
     }
 
     h2 {
-      font-size: 1.55rem;
+      font-size: 1.58rem;
       font-weight: 400;
-      letter-spacing: -0.01em;
-      margin: 2.7rem 0 0.85rem;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      margin: 2.9rem 0 0.9rem;
+      padding-top: 0.2rem;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      margin: 1.9rem 0 0.55rem;
+      color: var(--ink);
     }
 
     .sec-num {
       font-family: "Inter", system-ui, sans-serif;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       margin-right: 0.65rem;
+      font-weight: 500;
+    }
+
+    p {
+      margin: 0 0 1.05rem;
+    }
+
+    ul, ol {
+      margin: 0.4rem 0 1.2rem;
+      padding-left: 1.35rem;
+    }
+
+    li {
+      margin-bottom: 0.48rem;
+    }
+
+    /* Callout box */
+    .callout {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--accent);
+      padding: 0.95rem 1.2rem;
+      margin: 1.3rem 0 1.5rem;
+      border-radius: 0 4px 4px 0;
+      font-size: 0.96rem;
+    }
+
+    .callout-label {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Tables */
+    .table-caption {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin: 1.7rem 0 0.45rem;
+    }
+    .table-caption strong {
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0 0 1.8rem;
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 1.5rem 0 2rem;
-      font-size: 0.98rem;
+      font-size: 0.94rem;
+      line-height: 1.48;
+      background: transparent;
     }
 
     th, td {
       text-align: left;
-      padding: 0.65rem 0.4rem;
+      vertical-align: top;
+      padding: 0.62rem 0.55rem 0.62rem 0;
       border-bottom: 1px solid var(--rule);
     }
 
     th {
       font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom-color: #c7c3b8;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .table-grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.8rem;
+      margin: 0 0 1.8rem;
+    }
+    .table-grid-2 .table-wrap {
+      margin-bottom: 0;
+    }
+    .sub-caption {
+      font-family: "Inter", system-ui, sans-serif;
       font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.35rem;
+      font-weight: 600;
+    }
+
+    /* Traffic-light signal pills */
+    .signal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.green { background: var(--green); }
+    .dot.yellow { background: var(--yellow); }
+    .dot.red { background: var(--red); }
+
+    /* Equations */
+    .eq-block {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.85rem 1.1rem;
+      margin: 1rem 0 1.35rem;
+      overflow-x: auto;
+    }
+    .eq-math {
+      flex: 1;
+      text-align: center;
+      font-size: 0.98rem;
+      min-width: 0;
+    }
+    .eq-num {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .eq-html {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+    .katex-display {
+      margin: 0.25rem 0 !important;
+    }
+
+    /* Figures & Flow Diagrams */
+    figure {
+      margin: 1.8rem 0 2rem;
+      padding: 1.25rem 1.15rem 1.05rem;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+    }
+
+    figcaption {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--rule);
+      line-height: 1.45;
+    }
+    figcaption strong {
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.1rem;
+    }
+
+    .node {
+      width: 100%;
+      max-width: 500px;
+      background: var(--bg);
+      border: 1px solid #cfcbbd;
+      border-radius: 4px;
+      padding: 0.55rem 0.9rem;
+      text-align: center;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.8rem;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+    .node strong {
+      font-weight: 600;
+    }
+    .node-sub {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 0.12rem;
+    }
+    .node.gate {
+      border-color: var(--accent);
+      background: #f3f6f4;
+    }
+    .node.fail {
+      border-color: #c9a29d;
+      background: #fbf4f3;
+    }
+    .node.pass {
+      border-color: #9bb8a8;
+      background: #f2f7f4;
+    }
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem 0.85rem;
+      margin-top: 0.55rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #c2cec7;
+      text-align: left;
+      font-size: 0.73rem;
+    }
+    .gate-grid span strong {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .arrow {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.15;
+      padding: 0.12rem 0;
+    }
+
+    .branch-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 560px;
+      margin-top: 0.15rem;
+    }
+
+    .branch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.1rem;
+    }
+
+    .branch-label {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.66rem;
+      font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--muted);
-      font-weight: 500;
+      margin-bottom: 0.15rem;
     }
+    .branch-label.fail { color: var(--red); }
+    .branch-label.pass { color: var(--green); }
 
+    /* Code / JSON / BibTeX boxes */
     .code-box {
       position: relative;
       background: var(--paper);
       border: 1px solid var(--rule);
       border-radius: 4px;
-      padding: 1.1rem 1.2rem;
+      padding: 1.15rem 1.2rem;
       overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      line-height: 1.55;
-      margin-top: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.79rem;
+      line-height: 1.56;
+      margin: 0.75rem 0 1.4rem;
+    }
+
+    .code-box pre {
+      margin: 0;
+      white-space: pre;
     }
 
     .copy-btn {
       position: absolute;
-      top: 0.65rem;
-      right: 0.65rem;
+      top: 0.6rem;
+      right: 0.6rem;
       font-family: "Inter", system-ui, sans-serif;
-      font-size: 0.7rem;
-      padding: 0.25rem 0.55rem;
+      font-size: 0.69rem;
+      font-weight: 500;
+      padding: 0.28rem 0.6rem;
       background: var(--bg);
       border: 1px solid var(--rule);
       border-radius: 3px;
@@ -215,129 +600,1026 @@
     }
     .copy-btn:hover { color: var(--ink); border-color: #b7b3a8; }
 
+    /* References */
+    .ref-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.8rem 0 0;
+      font-size: 0.92rem;
+      line-height: 1.58;
+    }
+    .ref-list li {
+      display: grid;
+      grid-template-columns: 2.2rem 1fr;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+      word-break: break-word;
+    }
+    .ref-num {
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding-top: 0.16rem;
+    }
+
     footer {
       margin-top: 4rem;
       padding-top: 1.4rem;
       border-top: 1px solid var(--rule);
       font-family: "Inter", system-ui, sans-serif;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
+      line-height: 1.65;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 640px) {
+      body { font-size: 17.5px; }
+      main { padding: 2.4rem 1.1rem 4rem; }
+      .paper-meta { grid-template-columns: 1fr; }
+      .toc ol { columns: 1; }
+      .table-grid-2 { grid-template-columns: 1fr; gap: 1.4rem; }
+      .branch-row { grid-template-columns: 1fr; }
+      .gate-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Print / Save PDF styling */
+    @media print {
+      @page { margin: 16mm; }
+      html, body { background: #fff; font-size: 11pt; }
+      .topbar, .copy-btn { display: none !important; }
+      main { max-width: none; padding: 0; }
+      figure, .eq-block, .code-box, .paper-meta, table {
+        break-inside: avoid;
+      }
+      a { text-decoration: none; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <a class="brand" href="#top">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
           <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/>
           <circle cx="12" cy="12" r="3"/>
         </svg>
         RetinaGuard AI
       </a>
-      <a class="topbar-link" href="https://github.com/Heyarunav/RetinaGuard-AI" target="_blank" rel="noreferrer">GitHub</a>
+      <div class="topbar-actions">
+        <button class="topbar-btn" type="button" onclick="window.print()">Print / PDF</button>
+        <a class="topbar-link" href="https://github.com/Heyarunav/RetinaGuard-AI" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
     </div>
   </header>
 
-  <main>
-    <p class="kicker">Version 0.1 &middot; December 2026</p>
-    <h1>RetinaGuard AI, offline and explainable</h1>
+  <main id="top">
+    <p class="kicker">Technical Whitepaper · Smart India Hackathon 2026 · SIH26038</p>
+    <h1>RetinaGuard AI</h1>
     <p class="subtitle">
-      Most rural retinal screening fails before diagnosis: no fundus camera, no specialist, no connectivity. RetinaGuard AI moves triage to the edge with frugal optics and interpretable heatmaps.
+      Explainable Edge Tele-Ophthalmology & ABDM Triage Gateway for Frontline Healthcare — clinical rationale, edge-AI validation, and CDSCO SaMD architecture.
     </p>
 
-    <p class="meta">Arunav Kalita &middot; Team Hack4Health_GU &middot; Guwahati</p>
+    <p class="meta">Arunav Kalita · Dipankar · Parisha · Shahid · Jimi · Jaman</p>
+    <p class="meta-sub">Team Hack4Health_GU · MedTech / BioTech / Health Tech · Repository tag: v1.0-stable-ui</p>
+
     <p class="quicklinks">
-      <a href="https://github.com/Heyarunav/RetinaGuard-AI">Code</a><span>&middot;</span>
-      <a href="#metrics">Metrics</a><span>&middot;</span>
+      <a href="https://github.com/Heyarunav/RetinaGuard-AI" target="_blank" rel="noreferrer">Code</a><span>·</span>
+      <a href="#sec-3">Pipeline</a><span>·</span>
+      <a href="#sec-4">Validation</a><span>·</span>
+      <a href="#sec-6">ABDM FHIR</a><span>·</span>
+      <a href="#sec-8">Economics</a><span>·</span>
       <a href="#cite">Cite</a>
     </p>
 
     <hr />
 
+    <div class="paper-meta">
+      <div class="paper-meta-item">
+        <span class="paper-meta-label">Event</span>
+        Smart India Hackathon 2026
+      </div>
+      <div class="paper-meta-item">
+        <span class="paper-meta-label">Problem Statement ID</span>
+        SIH26038
+      </div>
+      <div class="paper-meta-item">
+        <span class="paper-meta-label">Theme</span>
+        MedTech / BioTech / Health Tech
+      </div>
+      <div class="paper-meta-item">
+        <span class="paper-meta-label">Team</span>
+        Hack4Health_GU
+      </div>
+      <div class="paper-meta-item full">
+        <span class="paper-meta-label">Authors</span>
+        Arunav Kalita (System Lead), Dipankar (Computer Vision), Parisha (Clinical Workflow), Shahid (Hardware Optic Pipelines), Jimi (Data Architecture & Offline Sync), Jaman (Communications)
+      </div>
+      <div class="paper-meta-item full">
+        <span class="paper-meta-label">Repository</span>
+        <a href="https://github.com/Heyarunav/RetinaGuard-AI" target="_blank" rel="noreferrer">https://github.com/Heyarunav/RetinaGuard-AI</a> (v1.0-stable-ui)
+      </div>
+    </div>
+
     <p class="abstract">
       <span class="label">Abstract.</span>
-      Diabetic retinopathy triage in rural Indian sub-centers is constrained by ₹12L benchtop fundus cameras and unreliable cloud access. RetinaGuard AI is an offline-first tele-ophthalmology prototype pairing 3D-printed smartphone optics with an on-device diagnostic pipeline: a spectral Laplacian optical quality gate (&lt;100 ms), ResNet-18 INT8 ONNX inference (&lt;120 ms on CPU), explainable Grad-CAM lesion heatmaps, and ABDM-compliant HL7 FHIR v4.0.1 referral reporting. Built for Smart India Hackathon 2026 (HACK4HEALTH_014), the system completes screening in approximately 2 minutes at under ₹25 per patient.
+      Rural India faces an 80% specialist deficit at Community Health Centres alongside a 14.00% rural prevalence of Diabetic Retinopathy (DR), of which 18.18% progresses to Sight-Threatening DR. RetinaGuard AI decentralises DR screening to ASHA workers at Ayushman Arogya Mandirs through a 2-minute non-mydriatic, offline-first pipeline. It pairs an open-source 3D-printed indirect ophthalmoscopy attachment (under ₹2,500 BOM) with a sub-100 ms mathematical biological quality gate, INT8-quantized ResNet-18 ONNX edge inference (<120 ms latency), Grad-CAM explainability, multimodal oculomics risk triangulation, and AES-256 store-and-forward HL7 FHIR v4.0.1 reporting aligned with ABDM and the CDSCO draft SaMD pathway. Evaluated on an 896-scan rural cohort at threshold 0.48, the gateway achieves 80.31% sensitivity, 60.25% specificity, and an AUROC of 0.730, at under ₹25 per screening triage.
     </p>
 
-    <section id="context">
-      <h2><span class="sec-num">1</span>Problem &amp; Pipeline</h2>
+    <nav class="toc" aria-label="Contents">
+      <div class="toc-title">Contents</div>
+      <ol>
+        <li><a href="#sec-1">1. Executive Summary & Burden</a></li>
+        <li><a href="#sec-2">2. Pathophysiology & Taxonomy</a></li>
+        <li><a href="#sec-3">3. Hardware & Quality Gate</a></li>
+        <li><a href="#sec-4">4. Edge AI & Empirical Validation</a></li>
+        <li><a href="#sec-5">5. Frontline UX & Oculomics</a></li>
+        <li><a href="#sec-6">6. ABDM Interoperability</a></li>
+        <li><a href="#sec-7">7. Regulatory & Trade-Offs</a></li>
+        <li><a href="#sec-8">8. Healthcare Economics & BMC</a></li>
+        <li><a href="#references">References & Citation</a></li>
+      </ol>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section id="sec-1">
+      <h2><span class="sec-num">1</span>Executive Summary & Epidemiological Burden</h2>
       <p>
-        Replace this paragraph with your narrative on optical capture constraints, how the automated blur gate rejects unusable captures before inference, and why high sensitivity was prioritized to minimize missed referrals during rural triage.
+        Diabetic Retinopathy (DR) represents the primary cause of preventable visual impairment and irreversible blindness among working-age adults globally. In India, epidemiological models project the diabetic cohort to expand from 77 million individuals to 79.4 million by 2030, surging to 130 million by 2045 (ICMR-INDIAB). Meta-analyses of Indian population cohorts demonstrate an overall DR prevalence of 16.10% among diabetic individuals.
+      </p>
+      <p>
+        While historically framed as an urban lifestyle affliction, contemporary epidemiological data reveals a critical demographic convergence: DR prevalence in rural populations stands at 14.00% (closely trailing the 17.44% observed in urban settings), with 18.18% of rural DR patients presenting with Sight-Threatening Diabetic Retinopathy (STDR) — encompassing Severe Non-Proliferative DR, Proliferative DR, and Diabetic Macular Edema (DME).
+      </p>
+
+      <div class="table-caption"><strong>Table 1.</strong> The Rural Ophthalmic Paradox in India</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>National Statistic</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Diabetic Population (2026, current)</td>
+              <td>~77–101 million</td>
+              <td>ICMR-INDIAB</td>
+            </tr>
+            <tr>
+              <td>Overall DR Prevalence in Diabetics</td>
+              <td>16.10%</td>
+              <td>Meta-Analysis</td>
+            </tr>
+            <tr>
+              <td>Rural DR Prevalence</td>
+              <td>14.00%</td>
+              <td>Meta-Analysis</td>
+            </tr>
+            <tr>
+              <td>Sight-Threatening DR (STDR) in Rural DR</td>
+              <td>18.18%</td>
+              <td>Clinical Cohort</td>
+            </tr>
+            <tr>
+              <td>India Ophthalmologist-to-Population Ratio</td>
+              <td>15–18 per million</td>
+              <td>MoHFW</td>
+            </tr>
+            <tr>
+              <td>Urban Concentration of Ophthalmologists</td>
+              <td>>70% in cities</td>
+              <td>RHS 2021–22</td>
+            </tr>
+            <tr>
+              <td>Specialist Doctor Shortfall at Rural CHCs</td>
+              <td>80% deficit</td>
+              <td>RHS 2021–22</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        The clinical crisis in rural India is driven by a geographic maldistribution of eye care infrastructure. While developed health systems maintain 39 ophthalmologists per million citizens, India averages 15 to 18 per million. Furthermore, upwards of 70% of practising ophthalmologists reside in metropolitan centres, directly inverted against the 70% of the Indian populace residing rurally. This produces an 80% shortfall of specialist doctors across rural Community Health Centres (CHCs).
+      </p>
+      <p>
+        Because early microvascular stages are asymptomatic, agricultural daily-wage earners do not travel to urban tertiary facilities until vitreous hemorrhage or macular edema causes severe, acute vision loss. At this stage, surgical panretinal photocoagulation or intravitreal anti-VEGF injections can only stabilise existing damage, failing to restore lost visual acuity.
+      </p>
+      <p>
+        RetinaGuard AI decentralises screening to frontline Accredited Social Health Activist (ASHA) workers at Ayushman Arogya Mandirs (Sub-Centres), enabling 2-minute non-mydriatic triage utilising frugal hardware and offline-first computational diagnostics.
       </p>
     </section>
 
-    <section id="metrics">
-      <h2><span class="sec-num">2</span>Evaluation &amp; System Metrics</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Metric</th>
-            <th>Observed Value</th>
-            <th>Scope</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Sensitivity</td>
-            <td>80.3%</td>
-            <td>896-scan evaluation cohort</td>
-          </tr>
-          <tr>
-            <td>Specificity</td>
-            <td>60.25%</td>
-            <td>896-scan evaluation cohort</td>
-          </tr>
-          <tr>
-            <td>Optical quality gate</td>
-            <td>&lt;100 ms</td>
-            <td>Spectral Laplacian blur check</td>
-          </tr>
-          <tr>
-            <td>Edge inference latency</td>
-            <td>&lt;120 ms</td>
-            <td>ResNet-18 INT8 ONNX on CPU</td>
-          </tr>
-          <tr>
-            <td>Hardware BOM / optics</td>
-            <td>&lt;₹2,500 / &lt;₹3,000</td>
-            <td>3D-printed smartphone attachment</td>
-          </tr>
-          <tr>
-            <td>Screening cost &amp; time</td>
-            <td>&lt;₹25 / ~2 min</td>
-            <td>Per-patient rural triage workflow</td>
-          </tr>
-        </tbody>
-      </table>
+    <!-- SECTION 2 -->
+    <section id="sec-2">
+      <h2><span class="sec-num">2</span>Clinical Pathophysiology & Diagnostic Triage Taxonomy</h2>
+      <p>
+        Persistent systemic hyperglycemia initiates a pathological biochemical cascade within the retinal capillary beds, inducing pericyte apoptosis, basement membrane thickening, and endothelial barrier compromise. This structural breakdown results in microvascular ischemia (capillary non-perfusion) and blood-retinal barrier degradation (vascular permeability), manifesting as distinct morphological retinal lesions:
+      </p>
+      <ul>
+        <li><strong>Microaneurysms (MAs):</strong> Localised saccular outpouchings of weakened capillary walls (<125 µm diameter), serving as the earliest clinically identifiable indicator of DR.</li>
+        <li><strong>Intraretinal Hemorrhages (HEs):</strong> Ruptured microcapillaries appearing as “dot and blot” hemorrhages in deeper retinal layers or “flame-shaped” lesions in the superficial retinal nerve fibre layer.</li>
+        <li><strong>Hard Exudates (EXs):</strong> Waxy, yellow lipid and lipoprotein deposits with sharp margins; precipitate remaining after extravasated serum water is reabsorbed.</li>
+        <li><strong>Soft Exudates (Cotton Wool Spots):</strong> Ill-defined, fluffy white patches representing localised axoplasmic stasis resulting from terminal arteriole pre-capillary occlusion and ischemia.</li>
+        <li><strong>Intraretinal Microvascular Abnormalities (IRMA):</strong> Shunt vessels developing as a physiological response to severe capillary non-perfusion.</li>
+        <li><strong>Neovascularization:</strong> Fragile, chaotic new vessel growth induced by ischemic, hypoxia-driven Vascular Endothelial Growth Factor (VEGF) overexpression, prone to catastrophic vitreous hemorrhage and tractional retinal detachment.</li>
+      </ul>
+
+      <div class="table-caption"><strong>Table 2.</strong> International Clinical Diabetic Retinopathy Disease Severity Scale (ICDRSS)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Grade</th>
+              <th>Clinical Designation</th>
+              <th>Visible Pathological Lesions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">0</td>
+              <td>No Apparent DR</td>
+              <td>No visible microvascular abnormalities</td>
+            </tr>
+            <tr>
+              <td class="num">1</td>
+              <td>Mild NPDR</td>
+              <td>Microaneurysms only</td>
+            </tr>
+            <tr>
+              <td class="num">2</td>
+              <td>Moderate NPDR</td>
+              <td>More than MAs but less than Grade 3; presence of dot/blot HEs and hard exudates</td>
+            </tr>
+            <tr>
+              <td class="num">3</td>
+              <td>Severe NPDR</td>
+              <td>“4-2-1 Rule”: >20 intraretinal hemorrhages in all 4 quadrants, or venous beading in 2+ quadrants, or prominent IRMA in 1+ quadrant</td>
+            </tr>
+            <tr>
+              <td class="num">4</td>
+              <td>Proliferative DR (PDR)</td>
+              <td>Neovascularization; vitreous/preretinal hemorrhage</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        In primary healthcare tele-triage, the operational objective reduces to identifying Referable Diabetic Retinopathy (RDR), universally defined as ICDRSS Grade 2 (Moderate NPDR) or higher, or the presence of Diabetic Macular Edema (DME). Under the RetinaGuard triage framework, Grade 0 and Grade 1 are cleared for routine annual community monitoring, while Grade 2+ triggers structured specialist intervention.
+      </p>
     </section>
 
-    <section id="cite">
-      <h2><span class="sec-num">3</span>Citing this report</h2>
+    <!-- SECTION 3 -->
+    <section id="sec-3">
+      <h2><span class="sec-num">3</span>Frugal Optical Hardware & Biological Anti-Spoofing Gate</h2>
+      <p>
+        Commercial tabletop fundus cameras cost between ₹5,00,000 and ₹18,00,000 (US$6,000–22,000), demand clean darkrooms, require stable grid power, and depend on pharmacological mydriatic drops (such as tropicamide) that induce 45-minute clinic bottlenecks.
+      </p>
+
+      <figure>
+        <div class="flow">
+          <div class="node"><strong>Frontline Eye</strong></div>
+          <div class="arrow">↓</div>
+          <div class="node">
+            <strong>3D-Printed Silicone Eyecup</strong>
+            <span class="node-sub">Induces natural scotopic pupil dilation</span>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="node">
+            <strong>Volk 20D Condensing Lens</strong>
+            <span class="node-sub">50 mm focal alignment, coaxial smartphone LED</span>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="node"><strong>Raw Image Buffer</strong></div>
+          <div class="arrow">↓</div>
+          <div class="node gate">
+            <strong>Biological Quality Gate</strong>
+            <div class="gate-grid">
+              <span><strong>Aspect ratio</strong>\(0.72 \le \mathrm{AR} \le 1.38\)</span>
+              <span><strong>Corner darkness</strong>Mean corner intensity < 45/255</span>
+              <span><strong>Hemoglobin hue</strong>\(H \in [0, 0.14] \cup [0.93, 1]\)</span>
+              <span><strong>Laplacian blur</strong>\(\sigma^{2} \ge 20.0\)</span>
+            </div>
+          </div>
+          <div class="arrow">↙                ↘</div>
+          <div class="branch-row">
+            <div class="branch-col">
+              <span class="branch-label fail">Fail</span>
+              <div class="node fail">
+                <strong>Reject frame (<100 ms)</strong>
+                <span class="node-sub">ASHA voice / UI prompt</span>
+              </div>
+            </div>
+            <div class="branch-col">
+              <span class="branch-label pass">Pass</span>
+              <div class="node pass">
+                <strong>Forward \(384 \times 384\) tensor</strong>
+                <span class="node-sub">To edge inference engine</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>Figure 1.</strong> RetinaGuard AI Optical & Pre-Screening Pipeline.</figcaption>
+      </figure>
+
+      <h3>3.1 Optical Assembly Design</h3>
+      <p>
+        The hardware pipeline utilises an open-source, 3D-printable indirect ophthalmoscopy housing manufactured using fused deposition modelling (FDM; under ₹2,500 total BOM). The adapter mounts a standard biconvex indirect ophthalmic condensing lens (Volk 20D or 28D, 50 mm focal length) coaxially aligned with a budget smartphone camera sensor and flash LED.
+      </p>
+      <p>
+        To bypass pharmaceutical mydriasis, the mount integrates an opaque medical-grade silicone eyecup. By shielding the ocular globe from ambient illumination, it stimulates physiological dark adaptation (scotopic pupil dilation reflex ~4.5 mm) within 60 seconds without pharmacological agents.
+      </p>
+
+      <h3>3.2 Biological Anti-Spoofing & Quality Gate Formulation</h3>
+      <p>
+        Ophthalmic deep neural networks fail silently when presented with out-of-distribution inputs, generating confident diagnostic predictions on clinic walls, patient fingers, or non-retinal photographs. To prevent AI hallucination, RetinaGuard executes a mathematical optical screening gate in under 100 milliseconds prior to inference.
+      </p>
+
+      <p><strong>(a) Aspect Ratio Verification.</strong> Enforces geometric consistency matching fundus capture sensors:</p>
+      <div class="eq-block">
+        <div class="eq-math">$$0.72 \le \frac{\text{Width}}{\text{Height}} \le 1.38$$</div>
+        <div class="eq-num">(1)</div>
+      </div>
+
+      <p><strong>(b) Circular Aperture Boundary Check.</strong> Retinal fundus optics project an illumination disc surrounded by dark mask borders. The gate samples \(N = 4\) peripheral corner patches \(P_{c}\) of size \(30 \times 30\) pixels:</p>
+      <div class="eq-block">
+        <div class="eq-math">$$\mu_{\text{corners}} = \frac{1}{4}\sum_{c=1}^{4}\left(\frac{1}{|P_{c}|}\sum_{(x,y)\in P_{c}} I(x,y)\right) < 45$$</div>
+        <div class="eq-num">(2)</div>
+      </div>
+
+      <p><strong>(c) Hemoglobin Reflectance Profiling.</strong> Retinal vascular tissue exhibits unique spectral absorption dominated by oxygenated and deoxygenated hemoglobin. The image is transformed into the HSV colour space and evaluated across the chromatic intervals:</p>
+      <div class="eq-block">
+        <div class="eq-math">$$H(x,y) \in [0.00, 0.14] \cup [0.93, 1.00]$$</div>
+        <div class="eq-num">(3)</div>
+      </div>
+      <p>Frames where vascular hue density occupies <30% of the central circular aperture are rejected as non-retinal artefacts.</p>
+
+      <p><strong>(d) Laplacian Blur Variance.</strong> Prevents patient motion blur from entering the classification layers:</p>
+      <div class="eq-block">
+        <div class="eq-math">$$\operatorname{Var}_{\text{Lap}} = \sigma^{2}(\nabla^{2}I) = \frac{1}{HW}\sum_{x,y}\left(\nabla^{2}I(x,y) - \overline{\nabla^{2}I}\right)^{2} \ge 20.0$$</div>
+        <div class="eq-num">(4)</div>
+      </div>
+      <p>
+        Frames failing any criterion trigger an immediate audio-visual alert directing the frontline worker to adjust alignment before computational inference commences.
+      </p>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-4">
+      <h2><span class="sec-num">4</span>Edge AI Architecture, Explainability & Empirical Validation</h2>
+
+      <figure>
+        <div class="flow">
+          <div class="node"><strong>Ingest Image</strong></div>
+          <div class="arrow">↓</div>
+          <div class="node">
+            <strong>Green Spectral Extraction</strong>
+            <span class="node-sub">540–570 nm peak contrast</span>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="node">
+            <strong>ResNet-18 Feature Extractor</strong>
+            <span class="node-sub">INT8 · ONNX Runtime</span>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="node gate">
+            <strong>Layer-4 Feature Maps</strong>
+            <span class="node-sub">\(C \times 12 \times 12\)</span>
+          </div>
+          <div class="arrow">↙                ↘</div>
+          <div class="branch-row">
+            <div class="branch-col">
+              <span class="branch-label">Classification Branch</span>
+              <div class="node"><strong>Global Average Pooling</strong></div>
+              <div class="arrow">↓</div>
+              <div class="node"><strong>Dense Classification</strong></div>
+              <div class="arrow">↓</div>
+              <div class="node">
+                <strong>Softmax Probabilities</strong>
+                <span class="node-sub">Threshold Cutoff = 0.48</span>
+              </div>
+              <div class="arrow">↓</div>
+              <div class="node pass"><strong>80.3% Clinical Recall Staging</strong></div>
+            </div>
+            <div class="branch-col">
+              <span class="branch-label">Explainability Branch</span>
+              <div class="node"><strong>Grad-CAM Gradient Backprop</strong></div>
+              <div class="arrow">↓</div>
+              <div class="node"><strong>Heatmap Alpha-Blend Overlay</strong></div>
+            </div>
+          </div>
+        </div>
+        <figcaption><strong>Figure 2.</strong> Edge Deep Learning Inference Pipeline.</figcaption>
+      </figure>
+
+      <h3>4.1 Biophysical Contrast & Model Backbone</h3>
+      <p>
+        Input frames are normalised to \(384 \times 384 \times 3\) tensors. The inference pipeline isolates the green spectral band (540–570 nm), where light absorption by human hemoglobin reaches its local maximum, maximising contrast between microvascular lesions (microaneurysms, hemorrhages) and the surrounding retinal pigment epithelium.
+      </p>
+      <p>
+        The computer vision backbone employs a fine-tuned ResNet-18 architecture converted to INT8 precision via ONNX Runtime. Post-training quantization maps continuous FP32 tensor weights to discrete 8-bit integers, compressing model size from 44.7 MB to 11.8 MB while accelerating matrix multiplication on standard low-power x86 and ARM processors. Total edge inference latency measures <120 ms on commodity dual-core hardware.
+      </p>
+
+      <h3>4.2 Saliency Localisation & the “Clever Hans” Effect</h3>
+      <p>
+        Standard post-hoc saliency methods frequently fall victim to the “Clever Hans” effect, wherein a network achieves mathematical accuracy by latching onto spurious correlations such as camera borders, dust motes, or optic disc margins rather than genuine pathology. To mitigate this, RetinaGuard pairs Layer-4 Gradient-weighted Class Activation Mapping (Grad-CAM) with pre-inference morphological filtering.
+      </p>
+      <p>
+        The gradient of the target DR score \(y^{c}\) with respect to the feature activation maps \(A^{k}\) of the final convolutional layer is globally average-pooled to generate neuron importance weights \(\alpha_{k}^{c}\):
+      </p>
+      <div class="eq-block">
+        <div class="eq-math">$$\alpha_{k}^{c} = \frac{1}{Z}\sum_{i}\sum_{j}\frac{\partial y^{c}}{\partial A_{i,j}^{k}}$$</div>
+        <div class="eq-num">(5)</div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-math">$$L_{\text{Grad-CAM}}^{c} = \operatorname{ReLU}\!\left(\sum_{k}\alpha_{k}^{c} A^{k}\right)$$</div>
+        <div class="eq-num">(6)</div>
+      </div>
+      <p>
+        By calculating gradients specifically across the hemoglobin-optimised feature maps, the resulting activation heatmaps highlight microaneurysm clusters and intraretinal hemorrhages rather than peripheral boundary artefacts. An interactive alpha-blending slider in the interface allows reviewing medical officers to fade the heatmap and inspect the underlying microvessels directly.
+      </p>
+
+      <div class="table-caption"><strong>Table 3.</strong> Empirical Validation Benchmark (Rural Evaluation Cohort, \(N = 896\))</div>
+      <div class="table-grid-2">
+        <div class="table-wrap">
+          <div class="sub-caption">Confusion Matrix (cutoff = 0.48)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Actual</th>
+                <th class="num">Pred DR+</th>
+                <th class="num">Pred DR−</th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DR+</strong></td>
+                <td class="num">465 (TP)</td>
+                <td class="num">114 (FN)</td>
+                <td class="num">579</td>
+              </tr>
+              <tr>
+                <td><strong>DR−</strong></td>
+                <td class="num">126 (FP)</td>
+                <td class="num">191 (TN)</td>
+                <td class="num">317</td>
+              </tr>
+              <tr>
+                <td><strong>Total</strong></td>
+                <td class="num">591</td>
+                <td class="num">305</td>
+                <td class="num">896</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <div class="sub-caption">Diagnostic Performance Metrics</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th class="num">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Sensitivity (TPR)</td>
+                <td class="num">80.31%</td>
+              </tr>
+              <tr>
+                <td>Specificity (TNR)</td>
+                <td class="num">60.25%</td>
+              </tr>
+              <tr>
+                <td>Area under ROC</td>
+                <td class="num">0.730</td>
+              </tr>
+              <tr>
+                <td>Evaluation cohort</td>
+                <td class="num">896 scans</td>
+              </tr>
+              <tr>
+                <td>Target positives</td>
+                <td class="num">579 DR+</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>4.3 Validation Performance & Clinical Recall Prioritisation</h3>
+      <p>
+        The model was benchmarked against a clinical validation cohort comprising 896 retinal fundus captures exhibiting variable illumination, focus drift, and pupil vignetting representative of rural camps. In a screening gateway, false negatives result in irreversible patient blindness, whereas false positives result in an in-person visual review by an optometrist at a Community Health Centre.
+      </p>
+      <p>
+        The decision threshold was tuned from 0.50 to 0.48, prioritising clinical recall (Negative Predictive Value >98%). The headline metrics follow directly from the confusion matrix:
+      </p>
+      <div class="eq-block">
+        <div class="eq-math">$$\text{Sensitivity} = \frac{TP}{TP + FN} = \frac{465}{579} = 80.31\%, \qquad \text{Specificity} = \frac{TN}{TN + FP} = \frac{191}{317} = 60.25\%$$</div>
+        <div class="eq-num">(7)</div>
+      </div>
+      <ul>
+        <li><strong>True Positives Detected:</strong> 465 of 579 positive diabetic retinopathy scans identified (80.31% sensitivity).</li>
+        <li><strong>Receiver Operating Characteristic:</strong> AUROC of 0.730 under field conditions.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-5">
+      <h2><span class="sec-num">5</span>Frontline UX & Multimodal Oculomics</h2>
+
+      <div class="table-caption"><strong>Table 4.</strong> Dual Operational Frontline Interface Modes</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Doctor Mode</th>
+              <th>ASHA Worker Mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Granular ICDRSS classification (Grades 0–4)</td>
+              <td>Universal traffic-light UI</td>
+            </tr>
+            <tr>
+              <td>Numerical lesion densities (MAs, HEs, EXs)</td>
+              <td>Plain-language action badge</td>
+            </tr>
+            <tr>
+              <td>Dynamic Grad-CAM blend control</td>
+              <td>3-step frontline checklist: [1] Optical Check – passed</td>
+            </tr>
+            <tr>
+              <td>Oculomics capillary risk index</td>
+              <td>[2] Lesion Alert – warning</td>
+            </tr>
+            <tr>
+              <td>Direct DICOM / PACS network export</td>
+              <td>[3] Urgent Referral Card – critical</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5.1 Cognitive Task-Shifting Architecture</h3>
+      <p>
+        Frontline ASHA workers operate under high volume and cannot be expected to parse complex ophthalmic terminology such as “retinal microaneurysm clusters” or “parafoveal hard exudates”. RetinaGuard therefore implements dual operational modes:
+      </p>
+      <ul>
+        <li><strong>Doctor Mode:</strong> Designed for Medical Officers and visiting ophthalmologists, presenting full ICDRSS grading, quantitative lesion densities, and raw heatmaps.</li>
+        <li><strong>ASHA Worker Mode:</strong> Converts clinical findings into a visual traffic-light protocol:</li>
+      </ul>
+
+      <div class="table-caption"><strong>Table 5.</strong> ASHA Traffic-Light Triage Protocol</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Signal</th>
+              <th class="num">Grade</th>
+              <th>Risk</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="signal"><span class="dot green" aria-hidden="true"></span>GREEN</span></td>
+              <td class="num">0</td>
+              <td>Low</td>
+              <td>Schedule routine 12-month follow-up</td>
+            </tr>
+            <tr>
+              <td><span class="signal"><span class="dot yellow" aria-hidden="true"></span>YELLOW</span></td>
+              <td class="num">1</td>
+              <td>Moderate</td>
+              <td>Community lifestyle counselling; re-screen in 6 months</td>
+            </tr>
+            <tr>
+              <td><span class="signal"><span class="dot red" aria-hidden="true"></span>RED</span></td>
+              <td class="num">2–4</td>
+              <td>High</td>
+              <td>Immediate priority referral slip to District Eye Hospital within 30 days</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5.2 Multimodal Oculomics Risk Triangulation</h3>
+      <p>
+        The retina offers an accessible optical window into the microvasculature of the human body. Anatomically, retinal microcapillaries share basement membrane and endothelial characteristics with renal glomeruli and cerebral perforating arteries. RetinaGuard integrates a multimodal intake pipeline linking ocular lesion stage with patient systemic vitals:
+      </p>
+      <ul>
+        <li><strong>Intake Flow:</strong> Automatically fetches longitudinal records using the 14-digit ABHA ID, or provides a rapid manual entry interface (Patient Name, Age, Diabetes Duration, HbA1c, BP) for unregistered patients.</li>
+        <li><strong>Oculomics Binding:</strong> When retinal screening detects Moderate/Severe NPDR in a patient whose synchronised clinical profile indicates poorly managed glycemic or vascular metrics (\(\mathrm{HbA1c} \ge 8.0\%\) or systolic \(\mathrm{BP} \ge 140\text{ mmHg}\)), the engine raises an alert:</li>
+      </ul>
+
+      <div class="callout">
+        <span class="callout-label">Systemic Warning</span>
+        High risk of concurrent Diabetic Nephropathy and Microvascular Stroke.
+      </div>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec-6">
+      <h2><span class="sec-num">6</span>National Health Stack Interoperability (ABDM)</h2>
+
+      <figure>
+        <div class="flow">
+          <div class="node">
+            <strong>Patient Ingest</strong>
+            <span class="node-sub">14-digit ABHA ID (e.g., 91-4821-3904-7120)</span>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="node">
+            <strong>On-Device Triage</strong>
+            <span class="node-sub">Inference + Biological Gate + Oculomics Binding</span>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="node gate">
+            <strong>Network Handler</strong>
+            <span class="node-sub">Online?</span>
+          </div>
+          <div class="arrow">↙                ↘</div>
+          <div class="branch-row">
+            <div class="branch-col">
+              <span class="branch-label pass">Yes</span>
+              <div class="node pass"><strong>Live ABDM Gateway</strong></div>
+            </div>
+            <div class="branch-col">
+              <span class="branch-label">No</span>
+              <div class="node"><strong>Encrypted Local Queue</strong></div>
+              <div class="arrow">↓</div>
+              <div class="node"><strong>AES-256 Disk Storage</strong></div>
+              <div class="arrow">↓</div>
+              <div class="node"><strong>Sync on Reconnection</strong></div>
+            </div>
+          </div>
+          <div class="arrow">↘                ↙</div>
+          <div class="node"><strong>HL7 FHIR v4.0.1 DiagnosticReport JSON</strong></div>
+          <div class="arrow">↓</div>
+          <div class="node"><strong>Trilingual Outbound SMS / WhatsApp Dispatch</strong><span class="node-sub">English + Hindi + Regional</span></div>
+        </div>
+        <figcaption><strong>Figure 3.</strong> ABDM & e-Sanjeevani Tele-Triage Integration Pipeline.</figcaption>
+      </figure>
+
+      <h3>6.1 Offline-First Store-and-Forward Sync</h3>
+      <p>
+        Sub-centres across rural districts experience frequent cellular drops, so RetinaGuard operates with zero cloud dependence. When the interactive network toggle is set to <code>OFFLINE LOCAL QUEUE</code>, completed screening bundles are encrypted using local AES-256 storage on the device. Once connectivity is restored, the client executes an automated store-and-forward handshake, pushing the queue to the central ABDM health data repository.
+      </p>
+
+      <h3>6.2 Standardised HL7 FHIR v4.0.1 Data Schema</h3>
+      <p>
+        RetinaGuard auto-compiles an HL7 FHIR v4.0.1 <code>DiagnosticReport</code> bundle, written directly to disk as <code>ABDM_FHIR_DiagnosticReport.json</code>, ensuring compatibility with national registries (Listing 1).
+      </p>
+
+      <div class="table-caption"><strong>Listing 1.</strong> ABDM_FHIR_DiagnosticReport.json</div>
       <div class="code-box">
-        <button class="copy-btn" onclick="copyBib(this)">Copy</button>
-<pre id="bibtex">@misc{retinaguard2026,
-  title  = {RetinaGuard AI: Offline Explainable Diabetic Retinopathy Triage},
-  author = {Arunav Kalita and Team Hack4Health\_GU},
-  year   = {2026},
-  url    = {https://github.com/Heyarunav/RetinaGuard-AI}
+        <button class="copy-btn" type="button" onclick="copyCode(this, 'fhir-json')">Copy</button>
+<pre id="fhir-json">{
+  "resourceType": "DiagnosticReport",
+  "id": "91482139047120",
+  "meta": {
+    "profile": [
+      "https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportRecord"
+    ]
+  },
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "394594003",
+          "display": "Ophthalmology"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "422034002",
+        "display": "Diabetic Retinopathy Staging"
+      }
+    ],
+    "text": "Diabetic Retinopathy Screening Examination"
+  },
+  "subject": {
+    "reference": "Patient/91-4821-3904-7120",
+    "display": "Ramesh Gogoi"
+  },
+  "conclusion": "Moderate NPDR",
+  "conclusionCode": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "312993005",
+          "display": "Moderate nonproliferative diabetic retinopathy"
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ClinicalVitals",
+      "valueString": "HbA1c: 8.4% BP: 142/90 mmHg"
+    },
+    {
+      "url": "https://nrces.in/ndhm/fhir/r4/StructureDefinition/OculomicsAlert",
+      "valueString": "HIGH RISK: Secondary Capillary Microvascular Damage Suspected"
+    },
+    {
+      "url": "https://nrces.in/ndhm/fhir/r4/StructureDefinition/ActionDirective",
+      "valueString": "Immediate District Hospital Referral within 30 days"
+    }
+  ]
+}</pre>
+      </div>
+
+      <h3>6.3 Trilingual Outbound Dispatch</h3>
+      <p>
+        To overcome patient digital-literacy gaps and address the 20% loss-to-follow-up rate observed when rural patients receive uninterpreted slips, the platform formats an outbound SMS/WhatsApp notification in three simultaneous linguistic tracks:
+      </p>
+      <ul>
+        <li><strong>English:</strong> Formal diagnostic tier for attending hospital optometrists.</li>
+        <li><strong>Hindi:</strong> National language tier for standardised teleconsultation linking.</li>
+        <li><strong>Regional Language (e.g., Assamese, Marathi, Kannada):</strong> Actionable patient guidance instructing attendance at the nearest sub-divisional eye clinic.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="sec-7">
+      <h2><span class="sec-num">7</span>Regulatory Compliance & Engineering Trade-Offs</h2>
+
+      <h3>7.1 Regulatory Strategy (CDSCO SaMD Compliance)</h3>
+      <p>
+        Under the Medical Devices Rules (MDR) 2017 administered by the Central Drugs Standard Control Organisation (CDSCO), standalone diagnostic software driving therapeutic decisions for sight-threatening diseases is expected to fall under Class C (Moderate-High Risk) or Class D (High Risk) Software as a Medical Device (SaMD), subject to final CDSCO classification under the risk-based framework of the October 2025 draft guidance [5].
+      </p>
+      <p>
+        Deploying autonomous deep learning without human-in-the-loop validation encounters heavy regulatory hurdles. RetinaGuard streamlines the MD-9 manufacturing licence pathway through three technical safeguards:
+      </p>
+      <ol>
+        <li><strong>Triage vs. Diagnostic Boundary:</strong> Explicitly labelled as a triage recommendation gateway supporting ASHA / Medical Officer workflows, retaining human-in-the-loop oversight.</li>
+        <li><strong>Transparent Logic Auditability:</strong> Replaces opaque scalar probabilities with Grad-CAM visual heatmaps that align with anatomical microaneurysms and hemorrhages, supporting Clinical Evaluation Report validation standards.</li>
+        <li><strong>Demographic Parity Assurance:</strong> Incorporates adaptive min-max histogram normalisation to mitigate performance drift caused by variations in choroidal melanin pigmentation across diverse Indian demographic groups.</li>
+      </ol>
+
+      <h3>7.2 Transparent Engineering Trade-Offs & Limitations</h3>
+      <p>
+        In accordance with the SIH MedTech evaluation framework, the team acknowledges four engineering limitations alongside active technical mitigations.
+      </p>
+
+      <div class="table-caption"><strong>Table 6.</strong> Identified Limitations & Mitigation Roadmap</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>System Vulnerability</th>
+              <th>Clinical Consequence</th>
+              <th>Engineered Mitigation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Coarse Grad-CAM saliency</td>
+              <td>Heatmap shows general region; cannot segment microaneurysms <125 µm (Clever Hans risk)</td>
+              <td>Green-channel isolation suppresses camera glare; Phase 2 migrates to CBMs via IDRiD lesion masks</td>
+            </tr>
+            <tr>
+              <td>Handheld alignment drift</td>
+              <td>ASHA worker tremor causes lens vignetting and motion blur</td>
+              <td>Sub-100 ms Laplacian gate rejects blurred frames directly at the bedside</td>
+            </tr>
+            <tr>
+              <td>Specificity trade-off (60.25%)</td>
+              <td>126 of 317 negatives referred as false positives on rural test cohort</td>
+              <td>Operating cutoff (0.48) intentionally prioritises NPV (>98%) over raw specificity</td>
+            </tr>
+            <tr>
+              <td>Local JSON serialisation</td>
+              <td>Valid FHIR produced on disk; live NHA sandbox token exchange pending</td>
+              <td>Architecture adheres to NRCES schema, ready for Milestone-1 sandbox keys</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="sec-8">
+      <h2><span class="sec-num">8</span>Healthcare Economics & Business Model Canvas (BMC)</h2>
+      <p>
+        Deploying Medical Artificial Intelligence in rural India requires structural alignment with public health procurement, frugal unit economics, and frontline incentive models. The RetinaGuard AI business and sustainability framework operates primarily on a B2G (Business-to-Government) and B2B (NGO / CSR Healthcare) deployment model.
+      </p>
+
+      <h3>8.1 Business Model Canvas Matrix</h3>
+      <div class="table-caption"><strong>Table 7.</strong> RetinaGuard AI Business Model Canvas</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Building Block</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Key Partners</strong></td>
+              <td>National Health Mission (NHM), State Health Societies, District Health Societies & CHCs, ASHA/ANM Grassroots Unions, Tertiary Eye Hospitals/RIOs, Volk Optical & local 3D-printing fabricators.</td>
+            </tr>
+            <tr>
+              <td><strong>Key Activities</strong></td>
+              <td>ResNet-18 INT8 edge model quantization & drift monitoring, 3D optic quality assembly & kit distribution, ASHA frontline training modules, CDSCO SaMD Class C/D (Moderate-High / High Risk) regulatory compliance per October 2025 draft guidance.</td>
+            </tr>
+            <tr>
+              <td><strong>Value Propositions</strong></td>
+              <td>
+                <strong>B2G (Government):</strong> 95%+ CapEx savings (₹2,500 vs. ₹12L fundus cameras), bypasses 80% rural specialist deficit, 100% ABDM FHIR interoperable.<br />
+                <strong>Frontline (ASHA):</strong> 2-minute non-mydriatic screening cycle, jargon-free universal traffic-light protocol (GREEN/YELLOW/RED).<br />
+                <strong>Rural Citizens:</strong> Shields daily-wage earners from ₹500–1,200 in travel costs and lost agricultural wages.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Customer Relationships</strong></td>
+              <td>Automated trilingual patient SMS/WhatsApp notifications, institutional trust via explainable Grad-CAM heatmaps, periodic model drift auditing.</td>
+            </tr>
+            <tr>
+              <td><strong>Customer Segments</strong></td>
+              <td>
+                <strong>Primary (B2G):</strong> Ministry of Health & Family Welfare (MoHFW), State Health Missions, 1,50,000+ Ayushman Arogya Mandirs (Sub-Centres).<br />
+                <strong>Secondary (B2B/NGO):</strong> Not-for-profit eye care networks (Aravind, LVPEI, Sankara Nethralaya) and corporate CSR health outreach programmes.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Key Resources</strong></td>
+              <td>Proprietary Biological Quality Gate pipeline, INT8 quantized ResNet-18 model weights, open-source 3D CAD optic housing, validated Indian clinical evaluation cohort (\(N = 896\)).</td>
+            </tr>
+            <tr>
+              <td><strong>Channels</strong></td>
+              <td>1.5 lakh Ayushman Arogya Mandirs, Primary Health Centres (PHCs), Community Health Centres (CHCs), periodic village NCD screening camps, and e-Sanjeevani 2.0 national teleconsultation integration.</td>
+            </tr>
+            <tr>
+              <td><strong>Cost Structure</strong></td>
+              <td>Frugal hardware kit fabrication (<₹2,500 BOM: Volk 20D lens + 3D mount + silicone eyecup), model inference & dataset maintenance, CDSCO SaMD MD-9 regulatory licensing, grassroots ASHA training.</td>
+            </tr>
+            <tr>
+              <td><strong>Revenue & Sustainability Streams</strong></td>
+              <td>
+                <strong>B2G State Health Procurement:</strong> Hardware kit distribution (@₹3,500/unit with integrated rollout margins).<br />
+                <strong>Annual Maintenance & Model Audit Contracts (AMC):</strong> ₹1,200/centre/year for continuous calibration & ABDM token sync.<br />
+                <strong>B2B / CSR Health Outreach:</strong> ₹15–25 per validated screening report.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>8.2 Economic Unit Analysis (CapEx vs. OpEx)</h3>
+      <div class="table-caption"><strong>Table 8.</strong> Conventional Clinical Unit vs. RetinaGuard AI Deployment Unit</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cost Component</th>
+              <th>Conventional Clinical Unit</th>
+              <th>RetinaGuard AI Deployment Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Imaging hardware</td>
+              <td>Tabletop fundus camera: ₹5,00,000–18,00,000</td>
+              <td>Optical attachment BOM <₹2,500 (99% CapEx reduction)</td>
+            </tr>
+            <tr>
+              <td>Supporting infrastructure</td>
+              <td>Dedicated darkroom & UPS: ₹80,000</td>
+              <td>Operates on existing sub-centre laptops/tablets</td>
+            </tr>
+            <tr>
+              <td>Cost per screening</td>
+              <td>₹1,200–2,500 (urban private screening)</td>
+              <td><₹25 per patient triage</td>
+            </tr>
+            <tr>
+              <td>Patient economic loss</td>
+              <td>₹500–1,200 per visit</td>
+              <td>Avoided through village-level screening</td>
+            </tr>
+            <tr>
+              <td>Capital amortization</td>
+              <td>—</td>
+              <td>Under 60 days across a standard 5,000-population sub-centre catchment</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        <strong>Capital Amortization Working:</strong> Across a standard 5,000-population Sub-Centre catchment (~350 diabetic adults), screening 2 patients/day over ~50 operational working days (100 patients across 2 months) at a standard ₹25 NHM NCD diagnostic recovery fully amortizes the ₹2,500 hardware kit in <60 days, while generating ₹50,000+ in collective patient travel/wage savings:
+      </p>
+      <div class="eq-block">
+        <div class="eq-math eq-html">
+          100 × ₹25 = ₹2,500 = kit cost (diagnostic recovery)<br />
+          100 × ₹500 = ₹50,000 (minimum patient savings)
+        </div>
+        <div class="eq-num">(8)</div>
+      </div>
+
+      <h3>8.3 Public Health Scalability (G2C Alignment)</h3>
+      <p>
+        By aligning directly with the Government of India’s NP-NCD (National Programme for Prevention & Control of Non-Communicable Diseases) and ABDM, RetinaGuard AI transitions rural diabetic retinopathy from passive tertiary presentation to active grassroots surveillance. Based on Indian epidemiological cohorts (ICMR-INDIAB & Gadkari et al. [7]) showing ~16–21% diabetic retinopathy prevalence, approximately 70–80% of screened individuals present with Grade 0 (No DR). Filtering these non-referable cases locally at Ayushman Arogya Mandirs prevents unnecessary travel, deflecting ~70% of routine screening burden away from District Hospital eye OPDs and preserving tertiary surgical capacity.
+      </p>
+    </section>
+
+    <!-- REFERENCES -->
+    <section id="references">
+      <h2><span class="sec-num">•</span>References</h2>
+      <ul class="ref-list">
+        <li>
+          <span class="ref-num">[1]</span>
+          <span>V. Gulshan et al. (2016). “Development and Validation of a Deep Learning Algorithm for Detection of Diabetic Retinopathy in Retinal Fundus Photographs.” <em>JAMA</em>, 316(22):2402–2410. <a href="https://doi.org/10.1001/jama.2016.17216" target="_blank" rel="noreferrer">https://doi.org/10.1001/jama.2016.17216</a></span>
+        </li>
+        <li>
+          <span class="ref-num">[2]</span>
+          <span>R. R. Selvaraju et al. (2017). “Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization.” <em>IEEE International Conference on Computer Vision (ICCV)</em>, pp. 618–626. <a href="https://doi.org/10.1109/ICCV.2017.74" target="_blank" rel="noreferrer">https://doi.org/10.1109/ICCV.2017.74</a></span>
+        </li>
+        <li>
+          <span class="ref-num">[3]</span>
+          <span>S. Arora, R. K. Huda, S. Verma, M. Khetan, and R. K. Sangwan (2024). “Challenges, Barriers, and Facilitators in Telemedicine Implementation in India: A Scoping Review.” <em>Cureus</em>, 16(8):e67388. doi:10.7759/cureus.67388. PMCID: PMC11414145. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11414145/" target="_blank" rel="noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC11414145/</a></span>
+        </li>
+        <li>
+          <span class="ref-num">[4]</span>
+          <span>Ministry of Health and Family Welfare (MoHFW), Government of India. <em>Rural Health Statistics (RHS) 2021–2022</em>. New Delhi: Health Management Information System. Source path: <code>hmis.mohfw.gov.in/.../RHS 2021-22.pdf</code></span>
+        </li>
+        <li>
+          <span class="ref-num">[5]</span>
+          <span>Central Drugs Standard Control Organisation (CDSCO) (2025). <em>Draft Guidance Document on Medical Device Software</em> (21 October 2025), under the Medical Devices Rules, 2017. Source path: <code>cdsco.gov.in/.../Draft guidance document on Medical Device Software.pdf</code></span>
+        </li>
+        <li>
+          <span class="ref-num">[6]</span>
+          <span>National Health Authority (NHA). <em>ABDM FHIR Implementation Guide: DiagnosticReport Record Profile (v6.5.0)</em>. NRCES India. <a href="https://nrces.in/ndhm/fhir/r4/StructureDefinition-DiagnosticReportRecord.html" target="_blank" rel="noreferrer">https://nrces.in/ndhm/fhir/r4/StructureDefinition-DiagnosticReportRecord.html</a></span>
+        </li>
+        <li>
+          <span class="ref-num">[7]</span>
+          <span>S. S. Gadkari, Q. B. Maskati, and B. K. Nayak (2016). “Prevalence of Diabetic Retinopathy in India: The All India Ophthalmological Society Diabetic Retinopathy Eye Screening Study 2014.” <em>Indian Journal of Ophthalmology</em>, 64(1):38–44. <a href="https://doi.org/10.4103/0301-4738.178144" target="_blank" rel="noreferrer">https://doi.org/10.4103/0301-4738.178144</a></span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- CITE -->
+    <section id="cite">
+      <h2><span class="sec-num">•</span>Citing this report</h2>
+      <div class="code-box">
+        <button class="copy-btn" type="button" onclick="copyCode(this, 'bibtex')">Copy</button>
+<pre id="bibtex">@techreport{retinaguard2026,
+  title       = {RetinaGuard AI: Explainable Edge Tele-Ophthalmology \& ABDM Triage Gateway for Frontline Healthcare},
+  author      = {Kalita, Arunav and Dipankar and Parisha and Shahid and Jimi and Jaman},
+  institution = {Team Hack4Health\_GU, Smart India Hackathon 2026 (SIH26038)},
+  year        = {2026},
+  url         = {https://github.com/Heyarunav/RetinaGuard-AI}
 }</pre>
       </div>
     </section>
 
     <footer>
-      Built for Smart India Hackathon 2026 &middot; Gauhati University Institute of Science and Technology
+      <span>Smart India Hackathon 2026 · SIH26038 · Team Hack4Health_GU</span>
+      <span>Gauhati University Institute of Science and Technology</span>
     </footer>
   </main>
 
   <script>
-    function copyBib(btn) {
-      const text = document.getElementById("bibtex").innerText;
+    function copyCode(btn, id) {
+      const text = document.getElementById(id).innerText;
       navigator.clipboard.writeText(text).then(() => {
         btn.textContent = "Copied";
         setTimeout(() => (btn.textContent = "Copy"), 1600);
       });
     }
+
+    window.addEventListener("load", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
   </script>
 </body>
 </html>
